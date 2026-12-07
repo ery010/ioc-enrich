@@ -37,7 +37,7 @@ class Indicator:
 @dataclass
 class SourceResult:
     source: str
-    Indicator: Indicator
+    indicator: Indicator
     verdict: Verdict
     score: float | None
     details: dict = field(default_factory=dict)
