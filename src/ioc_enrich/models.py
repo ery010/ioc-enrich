@@ -46,7 +46,7 @@ class SourceResult:
 
 
 @dataclass
-class Assessement:
+class Assessment:
     indicator: Indicator
     score: float | None
     risk: Risk
