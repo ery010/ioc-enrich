@@ -1,5 +1,7 @@
 from collections.abc import Iterable
-from models import Indicator, IndicatorType
+
+from ioc_enrich.models import Indicator, IndicatorType
+
 
 def refang(raw: str) -> str: ...
 
