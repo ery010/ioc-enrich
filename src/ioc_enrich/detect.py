@@ -1,5 +1,5 @@
-from collections.abc import Iterable
 import re
+from collections.abc import Iterable
 
 from ioc_enrich.models import Indicator, IndicatorType
 
