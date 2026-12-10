@@ -1,3 +1,4 @@
+import ipaddress
 import re
 from collections.abc import Iterable
 
@@ -17,7 +18,18 @@ def refang(raw: str) -> str:
     raw = AT_RE.sub("@", raw)               # [@] (@) {@} [at] -> @
     return raw
 
-def classify(value: str) -> IndicatorType: ...
+def classify(value: str) -> IndicatorType:
+    if not value:
+        return IndicatorType.UNKNOWN
+
+    # 1. IP Addresses (IPv4 & IPv6)
+    try:
+        ip_obj = ipaddress.ip_address(value)
+        ip_type = "ipv4" if ip_obj.version == 4 else "ipv6"
+        scope = "private" if ip_obj.is_private else "public"
+
+    except ValueError:
+        pass
 
 def is_internal_ip(value: str) -> bool: ...
 
