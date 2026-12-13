@@ -1,3 +1,8 @@
+"""Indicator detection: clean, refang, classify, and normalize raw input.
+
+Converts raw strings from the CLI or file into Indicator objects.
+"""
+
 import ipaddress
 import re
 from collections.abc import Iterable
@@ -19,6 +24,16 @@ DOMAIN_RE = re.compile(r"(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+(?:[a-z]{2,63}|xn--[a-
                        re.IGNORECASE)
 
 def refang(raw: str) -> str:
+    """Restore a defanged indicator into its original form.
+
+    Handles bracketed dots, colons, and @ symbols in any bracket style and hxxp(s) schemes.
+
+    Args:
+        raw: The indicator input in its raw form.
+
+    Returns:
+        The refanged string.
+    """
     raw = raw.strip()
     raw = SCHEME_RE.sub(lambda m: "http" + m.group(1).lower(), raw)     # hxxps -> https
     raw = DOT_RE.sub(".", raw)                                          # [.] (.) {.} [dot] [ . ] -> .
@@ -27,6 +42,16 @@ def refang(raw: str) -> str:
     return raw
 
 def classify(value: str) -> IndicatorType:
+    """Determine the indicator type of a refanged value.
+
+    Applies checks from most to least specific: IP address, URL, hash, then domain.
+
+    Args:
+        value: Refanged indicator string.
+
+    Returns:
+        The matching IndicatorType (UNKNOWN if no matches).
+    """
     # 1. IP Addresses (IPv4 & IPv6)
     try:
         ip_obj = ipaddress.ip_address(value)
@@ -52,6 +77,14 @@ def classify(value: str) -> IndicatorType:
     return IndicatorType.UNKNOWN
 
 def is_internal_ip(value: str) -> bool:
+    """Check if an IP address is not publicly routable.
+
+    Args:
+        value: A valid IPv4 or IPv6 string.
+
+    Returns:
+        True if address is not globally routable.
+    """
     return not ipaddress.ip_address(value).is_global
 
 def detect(raw: str) -> Indicator | None: ...
