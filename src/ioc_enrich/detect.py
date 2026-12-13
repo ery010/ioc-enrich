@@ -15,6 +15,8 @@ AT_RE = re.compile(r"[\[\({]\s*(?:@|at)\s*[\]\)\}]", re.IGNORECASE)
 HEX_RE = re.compile(r"[0-9a-f]+", re.IGNORECASE)
 URL_SCHEMES = {"https", "http"}
 HASH_TYPES = {32: IndicatorType.MD5, 40: IndicatorType.SHA1, 64: IndicatorType.SHA256}
+DOMAIN_RE = re.compile(r"(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})",
+                       re.IGNORECASE)
 
 def refang(raw: str) -> str:
     raw = raw.strip()
@@ -47,6 +49,10 @@ def classify(value: str) -> IndicatorType:
             return hash_type
 
     # 4. Domain
+    if DOMAIN_RE.fullmatch(value):
+        return IndicatorType.DOMAIN
+
+    return IndicatorType.UNKNOWN
 
 def is_internal_ip(value: str) -> bool:
     return not ipaddress.ip_address(value).is_global
