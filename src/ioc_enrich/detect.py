@@ -1,6 +1,7 @@
 import ipaddress
 import re
 from collections.abc import Iterable
+from urllib.parse import urlparse
 
 from ioc_enrich.models import Indicator, IndicatorType
 
@@ -9,6 +10,11 @@ SCHEME_RE = re.compile(r"\bhxxp(s?)\b", re.IGNORECASE)
 DOT_RE = re.compile(r"[\[\({]\s*(?:\.|dot)\s*[\]\)\}]", re.IGNORECASE)
 COLON_RE = re.compile(r"[\[\({]\s*(?::|colon)\s*[\]\)\}]", re.IGNORECASE)
 AT_RE = re.compile(r"[\[\({]\s*(?:@|at)\s*[\]\)\}]", re.IGNORECASE)
+
+# Classification patterns
+HEX_RE = re.compile(r"[0-9a-f]+", re.IGNORECASE)
+URL_SCHEMES = {"https", "http"}
+HASH_TYPES = {32: IndicatorType.MD5, 40: IndicatorType.SHA1, 64: IndicatorType.SHA256}
 
 def refang(raw: str) -> str:
     raw = raw.strip()
@@ -25,13 +31,21 @@ def classify(value: str) -> IndicatorType:
     # 1. IP Addresses (IPv4 & IPv6)
     try:
         ip_obj = ipaddress.ip_address(value)
-        ip_type = "ipv4" if ip_obj.version == 4 else "ipv6"
-        scope = "private" if ip_obj.is_private else "public"
-
+        return IndicatorType.IPV4 if ip_obj.version == 4 else IndicatorType.IPV6
     except ValueError:
         pass
 
-def is_internal_ip(value: str) -> bool: ...
+    # 2. URL
+    url_obj = urlparse(value)
+    if url_obj.scheme in URL_SCHEMES and url_obj.hostname:
+        return IndicatorType.URL
+
+    # 3. Hash
+
+    # 4. Domain
+
+def is_internal_ip(value: str) -> bool:
+    return not ipaddress.ip_address(value).is_global
 
 def detect(raw: str) -> Indicator | None: ...
 
