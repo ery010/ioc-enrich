@@ -41,6 +41,10 @@ def classify(value: str) -> IndicatorType:
         return IndicatorType.URL
 
     # 3. Hash
+    if HEX_RE.fullmatch(value):
+        hash_type = HASH_TYPES.get(len(value))
+        if hash_type:
+            return hash_type
 
     # 4. Domain
 
