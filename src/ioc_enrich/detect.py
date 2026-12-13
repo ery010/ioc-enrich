@@ -20,16 +20,13 @@ DOMAIN_RE = re.compile(r"(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+(?:[a-z]{2,63}|xn--[a-
 
 def refang(raw: str) -> str:
     raw = raw.strip()
-    raw = SCHEME_RE.sub(r"http\1", raw)     # hxxps -> https
-    raw = DOT_RE.sub(".", raw)              # [.] (.) {.} [dot] [ . ] -> .
-    raw = COLON_RE.sub(":", raw)            # [:] (:) {:} [colon] -> :
-    raw = AT_RE.sub("@", raw)               # [@] (@) {@} [at] -> @
+    raw = SCHEME_RE.sub(lambda m: "http" + m.group(1).lower(), raw)     # hxxps -> https
+    raw = DOT_RE.sub(".", raw)                                          # [.] (.) {.} [dot] [ . ] -> .
+    raw = COLON_RE.sub(":", raw)                                        # [:] (:) {:} [colon] -> :
+    raw = AT_RE.sub("@", raw)                                           # [@] (@) {@} [at] -> @
     return raw
 
 def classify(value: str) -> IndicatorType:
-    if not value:
-        return IndicatorType.UNKNOWN
-
     # 1. IP Addresses (IPv4 & IPv6)
     try:
         ip_obj = ipaddress.ip_address(value)
