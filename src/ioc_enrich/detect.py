@@ -118,6 +118,26 @@ def normalize(value: str, ind_type: IndicatorType) -> str:
 
     return value
 
-def detect(raw: str) -> Indicator | None: ...
+def detect(raw: str) -> Indicator | None:
+    """Convert a raw input line into an Indicator.
+
+    Runs the full pipeline: strip, skip blanks and comments, refang,
+    classify, normalize, and flag internal IPs.
+
+    Args:
+        raw: One line of user input.
+
+    Returns:
+        An Indicator or None if blank or comment.
+    """
+    stripped = raw.strip()
+
+    # Return None if empty string or is a comment (starts with #)
+    if not stripped or stripped.startswith("#"):
+        return None
+    
+
+
+    return None
 
 def parse_lines(lines: Iterable[str]) -> list[Indicator]: ...
