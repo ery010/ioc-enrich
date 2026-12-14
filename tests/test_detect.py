@@ -18,7 +18,18 @@ SHA256 = "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f"
     ("raw", "expected"),
     [
         ("evil[.]com", "evil.com"),
-        ("evil(.)com", "evil.com")
+        ("evil(.)com", "evil.com"),
+        ("evil{.}com", "evil.com"),
+        ("evil[dot]com", "evil.com"),
+        ("evil[DOT]com", "evil.com"),
+        ("evil[ . ]com", "evil.com"),
+        ("hxxp://evil[.]com", "http://evil.com"),
+        ("HXXPS://evil[.]com/x", "https://evil.com/x"),
+        ("http[:]//evil[.]com", "http://evil.com"),
+        ("user[@]evil.com", "user@evil.com"),
+        ("185.220.101[.]4", "185.220.101.4"),
+        ("  evil[.]com", "evil.com")
+
     ]
 )
 def test_refang(raw, expected):
