@@ -26,7 +26,8 @@ DOMAIN_RE = re.compile(r"(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+(?:[a-z]{2,63}|xn--[a-
 def refang(raw: str) -> str:
     """Restore a defanged indicator into its original form.
 
-    Handles bracketed dots, colons, and @ symbols in any bracket style and hxxp(s) schemes.
+    Handles bracketed dots, colons, and @ symbols in 
+    any bracket style and hxxp(s) schemes.
 
     Args:
         raw: The indicator input in its raw form.
@@ -79,6 +80,9 @@ def classify(value: str) -> IndicatorType:
 def is_internal_ip(value: str) -> bool:
     """Check if an IP address is not publicly routable.
 
+    Covers private, loopback (localhost), link-local
+    and carrier-grade NAT.
+
     Args:
         value: A valid IPv4 or IPv6 string.
 
@@ -86,6 +90,33 @@ def is_internal_ip(value: str) -> bool:
         True if address is not globally routable.
     """
     return not ipaddress.ip_address(value).is_global
+
+def normalize(value: str, ind_type: IndicatorType) -> str:
+    """Convert a value into its canonical form for its type.
+
+    Lowercased domains and hashes, IPs in standard notation,
+    scheme and host lowercased in URLs.
+
+    Args:
+        value: A refanged indicator string.
+        ind_type: The type returned by classify().
+
+    Returns:
+        The canonical form of the value.
+    """
+    if ind_type in {IndicatorType.DOMAIN, IndicatorType.MD5,
+                    IndicatorType.SHA1, IndicatorType.SHA256}:
+        return value.lower()
+
+    if ind_type in {IndicatorType.IPV4, IndicatorType.IPV6}:
+        return str(ipaddress.ip_address(value))
+
+    if ind_type == IndicatorType.URL:
+        url_obj = urlparse(value)
+        url_obj = url_obj._replace(scheme=url_obj.scheme.lower(), netloc=url_obj.netloc.lower())
+        return url_obj.geturl()
+
+    return value
 
 def detect(raw: str) -> Indicator | None: ...
 
