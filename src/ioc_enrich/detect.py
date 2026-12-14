@@ -135,9 +135,13 @@ def detect(raw: str) -> Indicator | None:
     # Return None if empty string or is a comment (starts with #)
     if not stripped or stripped.startswith("#"):
         return None
-    
 
+    refanged = refang(stripped)
+    ind_type = classify(refanged)
+    normalized = normalize(refanged, ind_type)
+    is_internal = ind_type in {IndicatorType.IPV4, IndicatorType.IPV6} and is_internal_ip(normalized)
 
-    return None
+    return Indicator(value=normalized, type=ind_type, is_internal=is_internal)
+
 
 def parse_lines(lines: Iterable[str]) -> list[Indicator]: ...
