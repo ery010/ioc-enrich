@@ -144,4 +144,27 @@ def detect(raw: str) -> Indicator | None:
     return Indicator(value=normalized, type=ind_type, is_internal=is_internal)
 
 
-def parse_lines(lines: Iterable[str]) -> list[Indicator]: ...
+def parse_lines(lines: Iterable[str]) -> list[Indicator]:
+    """Detect indicators across multiple input lines.
+
+    Skip blank lines and comments, remove duplicates while
+    keeping the order of first appearance.
+
+    Args:
+        lines: An iterable of strings (list or open file).
+
+    Returns:
+        A list of unique Indicators.
+    """
+
+    seen: set[Indicator] = set()
+    indicators: list[Indicator] = []
+    for line in lines:
+        ind = detect(line)
+        if ind is None or ind in seen:
+            continue
+        seen.add(ind)
+        indicators.append(ind)
+
+    return indicators
+        
